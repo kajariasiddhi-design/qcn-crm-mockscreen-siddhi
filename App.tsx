@@ -6,7 +6,7 @@ import { User, Briefcase, Users, Building2, ClipboardList, Settings2, Megaphone,
 
 // AM (Account Manager) role components — carried over unchanged from qcn-sales-crm---am-view
 import AMAccountsPage from './components/am/AccountsPage';
-import AMCampaignsPage from './components/am/CampaignsPage';
+import AMCampaignsPage from './components/campaigns/CampaignsPage';
 import AMQuotationsPage from './components/am/QuotationsPage';
 import AMPipelinePage from './components/am/PipelinePage';
 import AMTasksActivityPage from './components/am/TasksActivityPage';

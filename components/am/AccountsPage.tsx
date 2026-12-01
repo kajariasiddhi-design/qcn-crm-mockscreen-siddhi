@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import AccountDetails from './AccountDetails';
 import AddProspectPage, { ProspectFormData } from './AddProspectPage';
+import AccountSignalLabels from './AccountSignalLabels';
 
 interface Account {
   id: string;
@@ -320,11 +321,12 @@ const AccountsPage: React.FC = () => {
                     <h3 className="text-base font-bold text-slate-900 truncate">{acc.name}</h3>
                     <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-[10px] font-bold rounded uppercase tracking-wider">{acc.category}</span>
                   </div>
-                  <div className="flex items-center gap-3 text-xs mb-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs mb-3">
                     <span className="text-slate-400 font-mono">{acc.clientId}</span>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${acc.status === 'Campaign Active' ? 'bg-emerald-50 text-emerald-600' : acc.status === 'Prospect' ? 'bg-blue-50 text-blue-600' : 'bg-orange-50 text-orange-600'}`}>
                       {acc.status}
                     </span>
+                    <AccountSignalLabels name={acc.name} />
                   </div>
                   
                   <div className="flex items-center gap-6 text-xs text-slate-500 font-medium">

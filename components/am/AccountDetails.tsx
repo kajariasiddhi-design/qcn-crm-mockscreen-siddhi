@@ -29,6 +29,7 @@ import {
   Target,
 } from 'lucide-react';
 import LongTermPitchQuotationDetail from './LongTermPitchQuotationDetail';
+import AccountSignalLabels from './AccountSignalLabels';
 
 interface AccountDetailsProps {
   onBack: () => void;
@@ -1272,6 +1273,9 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ onBack }) => {
                   <span className="px-2 py-0.5 bg-emerald-50 text-emerald-600 text-[11px] font-black rounded border border-emerald-100 whitespace-nowrap shrink-0">
                     Campaign Active
                   </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <AccountSignalLabels name="Titan Company Ltd" size="md" />
                 </div>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-slate-500 font-bold mb-4">
                   <span className="flex items-center gap-1.5">

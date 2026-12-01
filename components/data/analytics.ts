@@ -410,9 +410,9 @@ export const enteringPeak = (ahead = 2) => {
 // ---------------------------------------------------------------- 5. AdEx (volume of TV ad duration)
 export const ADEX_LATEST_LABEL = "Sep '26";
 const ADEX_MONTHS = 24; // Oct '24 .. Sep '26
-const ADEX_DEC25_INDEX = 14; // Dec '25 within the 24 months
-const CAL_MONTH = (i: number) => (9 + i) % 12; // index 0 = Oct
-const FY_IDX = (calMonth: number) => (calMonth + 9) % 12;
+export const ADEX_DEC25_INDEX = 14; // Dec '25 within the 24 months
+export const CAL_MONTH = (i: number) => (9 + i) % 12; // index 0 = Oct
+export const FY_IDX = (calMonth: number) => (calMonth + 9) % 12;
 const CAL_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const ADEX_MONTH_LABELS = Array.from({ length: ADEX_MONTHS }, (_, i) => {
   const cm = CAL_MONTH(i);
@@ -430,9 +430,10 @@ export interface AdexSeries {
 }
 
 // Hours of TV ad duration. Dec '25 is real; other months follow the category's seasonality and a yearly trend.
-export const adexSeries = (key: string, label: string, decSeconds: number, season: string | null): AdexSeries => {
+// `growth` fixes the yearly trend; otherwise it is drawn from the key.
+export const adexSeries = (key: string, label: string, decSeconds: number, season: string | null, growth?: number): AdexSeries => {
   const base = decSeconds / 3600;
-  const g = between(`${key}-g`, -0.18, 0.34);
+  const g = growth ?? between(`${key}-g`, -0.18, 0.34);
   const seasonAt = (i: number) => (season ? avgSeason(season, FY_IDX(CAL_MONTH(i))) : 100);
   const values = Array.from({ length: ADEX_MONTHS }, (_, i) => {
     if (i === ADEX_DEC25_INDEX) return base;

@@ -11,7 +11,7 @@ import AMQuotationsPage from './components/am/QuotationsPage';
 import AMPipelinePage from './components/am/PipelinePage';
 import AMTasksActivityPage from './components/am/TasksActivityPage';
 import AMMarketingEnablementPage from './components/am/MarketingEnablementPage';
-import AMAnalyticsPerformancePage from './components/am/AnalyticsPerformancePage';
+import AnalyticsPage from './components/analytics/AnalyticsPage';
 
 // RSM (Regional Sales Manager) role components — carried over unchanged from qcn-sales-crm---rm-view
 import RSMTasksPage from './components/rsm/RSMTasksPage';
@@ -19,7 +19,6 @@ import RSMAccountsPage from './components/rsm/RSMAccountsPage';
 import RSMPipelinePage from './components/rsm/RSMPipelinePage';
 import RSMQuotationsCampaignsPage from './components/rsm/RSMQuotationsCampaignsPage';
 import RSMMarketingPage from './components/rsm/RSMMarketingPage';
-import RSMAnalyticsPage from './components/rsm/RSMAnalyticsPage';
 import RSMActionCenter from './components/rsm/RSMActionCenter';
 import RSMMyTeamPage from './components/rsm/RSMMyTeamPage';
 
@@ -144,7 +143,7 @@ const App: React.FC = () => {
         case AppSection.Quotations: return <AMQuotationsPage />;
         case AppSection.Campaigns: return <AMCampaignsPage />;
         case AppSection.MarketingEnablement: return <AMMarketingEnablementPage />;
-        case AppSection.AnalyticsPerformance: return <AMAnalyticsPerformancePage />;
+        case AppSection.AnalyticsPerformance: return <AnalyticsPage role="AM" />;
         default: return <PlaceholderPage title={activeSection} />;
       }
     } else {
@@ -160,7 +159,7 @@ const App: React.FC = () => {
         case AppSection.MyTeam: return <RSMMyTeamPage />;
         case AppSection.QuotationsCampaigns: return <RSMQuotationsCampaignsPage />;
         case AppSection.MarketingEnablement: return <RSMMarketingPage />;
-        case AppSection.AnalyticsPerformance: return <RSMAnalyticsPage />;
+        case AppSection.AnalyticsPerformance: return <AnalyticsPage role="RSM" />;
         default: return <PlaceholderPage title={activeSection} />;
       }
     }

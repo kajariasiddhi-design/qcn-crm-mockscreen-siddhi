@@ -480,7 +480,7 @@ export const CUSTOMER_KINDS: CustomerKind[] = ['Dormant customers', 'New custome
 const DORMANT_NAMES = [
   'Bajaj Auto', 'Parle Agro', 'Havells India', 'Hero MotoCorp', 'Dabur India', 'Asian Paints', 'ITC Foods', 'Tanishq',
   'Mahindra Finance', 'Bikaji Foods', 'Voltas', 'Haldiram Snacks', 'Fortis Healthcare', 'Lenskart', 'Pidilite', 'MakeMyTrip',
-  'Amul Dairy', 'Raymond', 'PNB MetLife', 'Whirlpool India', 'Cars24', 'Nykaa', 'Marico', 'Dish TV',
+  'Amul Dairy', 'Raymond', 'PNB MetLife', 'Whirlpool India', 'Cars24', 'Lakme Salon', 'Marico', 'Dish TV',
   'Honda Cars India', 'Jaipur Rugs', 'Kotak Securities', 'Crompton', 'Sleepwell', 'Apollo Pharmacy', 'Biba Apparels', 'Eureka Forbes',
   'DLF Homes', 'Aashirvaad', 'Prestige Group', 'PhonePe', 'Bisleri', 'Max Life', 'JK Tyre', 'Urban Company',
 ];
@@ -497,6 +497,8 @@ export interface PipelineCustomer {
   am: string;
   ageMonths: number; // months since the last campaign (dormant) or since added to the pipeline (new)
   baseline: number; // earlier annual spend (dormant) or estimated annual potential (new), in rupees
+  spend18m: number; // dormant only: spend in the 18 months up to the last campaign, in rupees (0 for new customers)
+  spend6m: number; // dormant only: spend in the 6 months up to the last campaign (part of spend18m)
   meetingsYtd: number;
   proposalsYtd: number;
   proposalValue: number; // rupees
@@ -512,11 +514,15 @@ export const pipelineCustomers = (am: string, kind: CustomerKind = 'Dormant cust
       const meetings = engaged ? 1 + Math.floor(rnd(`${key}-m`) * (dormant ? 4 : 5)) : 0;
       const proposals = meetings > 0 && rnd(`${key}-p`) < (dormant ? 0.6 : 0.5) ? 1 + Math.floor(rnd(`${key}-pp`) * 2) : 0;
       const baseline = Math.round(between(`${key}-s`, dormant ? 6 : 10, dormant ? 85 : 120)) * 1e5;
+      const spend18m = dormant ? Math.round((baseline * 1.5 * between(`${key}-s18`, 0.85, 1.15)) / 1e5) * 1e5 : 0;
+      const spend6m = dormant ? Math.max(1e5, Math.round((spend18m * between(`${key}-s6`, 0.15, 0.55)) / 1e5) * 1e5) : 0;
       out.push({
         name,
         am: a.name,
         ageMonths: dormant ? 13 + Math.floor(rnd(`${key}-t`) * 18) : 1 + Math.floor(rnd(`${key}-t`) * 9),
         baseline,
+        spend18m,
+        spend6m,
         meetingsYtd: meetings,
         proposalsYtd: proposals,
         proposalValue: proposals > 0 ? Math.round((baseline * between(`${key}-v`, 0.5, 1.2) * proposals * 0.6) / 1e5) * 1e5 : 0,
@@ -536,6 +542,8 @@ export const pipelineSummary = (am: string, kind: CustomerKind = 'Dormant custom
     proposalCustomers: rows.filter((r) => r.proposalsYtd > 0).length,
     proposalValue: rows.reduce((s, r) => s + r.proposalValue, 0),
     baseline: rows.reduce((s, r) => s + r.baseline, 0),
+    spend18m: rows.reduce((s, r) => s + r.spend18m, 0),
+    spend6m: rows.reduce((s, r) => s + r.spend6m, 0),
   };
 };
 

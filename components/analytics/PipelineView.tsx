@@ -59,8 +59,8 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
     () =>
       pipelineCustomers(am, kind)
         .filter((c) => status === 'All' || statusOf(c.meetingsYtd, c.proposalsYtd) === status)
-        .sort((a, b) => b.baseline - a.baseline),
-    [am, kind, status],
+        .sort((a, b) => (dormant ? b.spend18m - a.spend18m : b.baseline - a.baseline)),
+    [am, kind, status, dormant],
   );
   const byAm = useMemo(() => pipelineByAm(kind), [kind]);
   const scope = role === 'AM' ? 'your' : am === ALL_AMS ? "the region's" : `${am}'s`;
@@ -78,10 +78,14 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
       </p>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Tile label={dormant ? 'Dormant customers' : 'New customers'} value={String(sum.customers)} sub={dormant ? `earlier spent ${fmtMoney(sum.baseline)} a year` : `potential of ${fmtMoney(sum.baseline)} a year`} />
+        <Tile label={dormant ? 'Dormant customers' : 'New customers'} value={String(sum.customers)} sub={dormant ? `spent ${fmtMoney(sum.spend18m)} in the 18 months before their last campaign` : `potential of ${fmtMoney(sum.baseline)} a year`} />
         <Tile label="Meetings held (YTD)" value={String(sum.meetings)} sub={`with ${sum.met} of ${sum.customers} ${dormant ? 'dormant' : 'new'} customers`} />
         <Tile label="Proposals generated (YTD)" value={String(sum.proposals)} sub={`for ${sum.proposalCustomers} ${sum.proposalCustomers === 1 ? 'customer' : 'customers'}`} />
-        <Tile label="Proposal value (YTD)" value={fmtMoney(sum.proposalValue)} sub={`${((sum.proposalValue / sum.baseline) * 100).toFixed(0)}% of ${dormant ? 'what they spent earlier' : 'their estimated potential'}`} />
+        <Tile
+          label="Proposal value (YTD)"
+          value={fmtMoney(sum.proposalValue)}
+          sub={dormant ? `${((sum.proposalValue / sum.spend18m) * 100).toFixed(0)}% of their spend in the 18 months before their last campaign` : `${((sum.proposalValue / sum.baseline) * 100).toFixed(0)}% of their estimated potential`}
+        />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -126,7 +130,7 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
 
       <Card
         title={dormant ? 'Dormant customers' : 'New customers'}
-        subtitle={dormant ? 'Sorted by what they spent earlier' : 'Sorted by estimated potential'}
+        subtitle={dormant ? 'Sorted by spend in the 18 months before their last campaign' : 'Sorted by estimated potential'}
         action={<Seg options={STATUS_FILTERS} value={status} onChange={setStatus} />}
       >
         <div className="overflow-x-auto">
@@ -136,7 +140,14 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
                 <th className="py-2 pr-4">Customer</th>
                 {role === 'RSM' && <th className="py-2 px-4">Account manager</th>}
                 <th className="py-2 px-4">{dormant ? 'Last campaign' : 'Added to pipeline'}</th>
-                <th className="py-2 px-4 text-right">{dormant ? 'Earlier annual spend' : 'Estimated annual potential'}</th>
+                {dormant ? (
+                  <>
+                    <th className="py-2 px-4 text-right">Spend, 18 months<br />before last campaign</th>
+                    <th className="py-2 px-4 text-right">Spend, 6 months<br />before last campaign</th>
+                  </>
+                ) : (
+                  <th className="py-2 px-4 text-right">Estimated annual potential</th>
+                )}
                 <th className="py-2 px-4 text-right">Meetings (YTD)</th>
                 <th className="py-2 px-4 text-right">Proposals (YTD)</th>
                 <th className="py-2 px-4 text-right">Proposal value</th>
@@ -151,7 +162,14 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
                     <td className="py-2.5 pr-4 font-bold text-slate-900">{c.name}</td>
                     {role === 'RSM' && <td className="py-2.5 px-4 text-slate-700">{c.am}</td>}
                     <td className="py-2.5 px-4 text-slate-700">{c.ageMonths} {c.ageMonths === 1 ? 'month' : 'months'} ago</td>
-                    <td className="py-2.5 px-4 text-right text-slate-700">{fmtMoney(c.baseline)}</td>
+                    {dormant ? (
+                      <>
+                        <td className="py-2.5 px-4 text-right text-slate-700">{fmtMoney(c.spend18m)}</td>
+                        <td className="py-2.5 px-4 text-right text-slate-700">{fmtMoney(c.spend6m)}</td>
+                      </>
+                    ) : (
+                      <td className="py-2.5 px-4 text-right text-slate-700">{fmtMoney(c.baseline)}</td>
+                    )}
                     <td className="py-2.5 px-4 text-right text-slate-900 font-semibold">{c.meetingsYtd}</td>
                     <td className="py-2.5 px-4 text-right text-slate-900 font-semibold">{c.proposalsYtd}</td>
                     <td className="py-2.5 px-4 text-right font-bold text-slate-900">{c.proposalValue > 0 ? fmtMoney(c.proposalValue) : '-'}</td>

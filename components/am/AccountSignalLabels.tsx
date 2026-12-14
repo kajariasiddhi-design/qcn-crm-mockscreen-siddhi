@@ -1,6 +1,6 @@
 import React from 'react';
 import { CalendarClock, TrendingDown, TrendingUp } from 'lucide-react';
-import { ADEX_WINDOW_LABEL, ADEX_WINDOW_LY_LABEL, accountLabels } from '../data/accountSignals';
+import { ADEX_WINDOW_LABEL, ADEX_WINDOW_LY_LABEL, PEAK_LOOKAHEAD, accountLabels } from '../data/accountSignals';
 
 // AdEx and seasonality labels for an account, from the Business growth module
 const AccountSignalLabels: React.FC<{ name: string; size?: 'sm' | 'md' }> = ({ name, size = 'sm' }) => {
@@ -14,7 +14,7 @@ const AccountSignalLabels: React.FC<{ name: string; size?: 'sm' | 'md' }> = ({ n
     <>
       {adex && (
         <span
-          title={`AdEx: #${adex.rank} of your top 10 accounts ${adex.direction === 'up' ? 'spending more' : 'spending less'} on TV ads (${ADEX_WINDOW_LABEL} against ${ADEX_WINDOW_LY_LABEL})`}
+          title={`AdEx: #${adex.rank} in the top 10 ${adex.direction === 'up' ? 'spending more' : 'spending less'} on TV ads (${ADEX_WINDOW_LABEL} against ${ADEX_WINDOW_LY_LABEL}), see Analytics > Business growth`}
           className={`inline-flex items-center rounded font-bold border whitespace-nowrap ${base} ${
             adex.direction === 'up' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-rose-50 text-rose-700 border-rose-100'
           }`}
@@ -25,11 +25,11 @@ const AccountSignalLabels: React.FC<{ name: string; size?: 'sm' | 'md' }> = ({ n
       )}
       {peak && (
         <span
-          title={`Seasonality: one of your top 5 accounts peaking in ${peak.month} (index ${peak.index}; 100 is an average month)`}
+          title={`Seasonality: in the top 5 whose ad spend peaks in ${peak.month}, ${PEAK_LOOKAHEAD} months from now (index ${peak.index}; 100 is an average month). Time to pitch.`}
           className={`inline-flex items-center rounded font-bold border whitespace-nowrap bg-violet-50 text-violet-700 border-violet-100 ${base}`}
         >
           <CalendarClock size={icon} />
-          Peak season: {peak.month}
+          Peak season in {peak.month}: pitch now
         </span>
       )}
     </>

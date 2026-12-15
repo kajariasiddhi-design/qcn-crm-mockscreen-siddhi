@@ -74,14 +74,16 @@ export const Delta: React.FC<{ v: number | null; digits?: number; invert?: boole
   );
 };
 
-export const Tile: React.FC<{ label: string; value: string; delta?: number | null; sub: string }> = ({ label, value, delta, sub }) => (
-  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between min-h-[120px]">
+export const Tile: React.FC<{ label: string; value: string; delta?: number | null; sub?: string }> = ({ label, value, delta, sub }) => (
+  <div className={`bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col ${sub !== undefined || delta !== undefined ? 'justify-between min-h-[120px]' : 'gap-2'}`}>
     <p className="text-xs font-semibold text-slate-500">{label}</p>
     <p className="text-3xl font-black text-slate-900 tracking-tight my-1">{value}</p>
-    <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-      {delta !== undefined && <Delta v={delta} digits={1} />}
-      <span>{sub}</span>
-    </div>
+    {(sub !== undefined || delta !== undefined) && (
+      <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+        {delta !== undefined && <Delta v={delta} digits={1} />}
+        {sub && <span>{sub}</span>}
+      </div>
+    )}
   </div>
 );
 

@@ -6,6 +6,8 @@ import {
   CURRENT_AM,
   CUSTOMER_KINDS,
   CustomerKind,
+  DORMANT_PRIOR_LABEL,
+  DORMANT_RECENT_LABEL,
   Role,
   fmtMoney,
   pipelineByAm,
@@ -59,7 +61,7 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
     () =>
       pipelineCustomers(am, kind)
         .filter((c) => status === 'All' || statusOf(c.meetingsYtd, c.proposalsYtd) === status)
-        .sort((a, b) => (dormant ? b.spend18m - a.spend18m : b.baseline - a.baseline)),
+        .sort((a, b) => (dormant ? b.spend18m - a.spend18m || b.spend6m - a.spend6m : b.baseline - a.baseline)),
     [am, kind, status, dormant],
   );
   const byAm = useMemo(() => pipelineByAm(kind), [kind]);
@@ -73,26 +75,22 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
       </div>
       <p className="text-sm text-slate-600 font-medium -mt-2">
         {dormant
-          ? 'Activity on dormant customers, April to October. A dormant customer has had no campaign in the last 12 months.'
-          : 'Activity on new customers, April to October. A new customer is a prospect that has not run a campaign with Qube before.'}
+          ? 'Apr–Oct activity. Dormant: no campaign in the last 12 months.'
+          : 'Apr–Oct activity. New: never run a campaign with Qube.'}
       </p>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Tile label={dormant ? 'Dormant customers' : 'New customers'} value={String(sum.customers)} sub={dormant ? `spent ${fmtMoney(sum.spend18m)} in the 18 months before their last campaign` : `potential of ${fmtMoney(sum.baseline)} a year`} />
-        <Tile label="Meetings held (YTD)" value={String(sum.meetings)} sub={`with ${sum.met} of ${sum.customers} ${dormant ? 'dormant' : 'new'} customers`} />
-        <Tile label="Proposals generated (YTD)" value={String(sum.proposals)} sub={`for ${sum.proposalCustomers} ${sum.proposalCustomers === 1 ? 'customer' : 'customers'}`} />
-        <Tile
-          label="Proposal value (YTD)"
-          value={fmtMoney(sum.proposalValue)}
-          sub={dormant ? `${((sum.proposalValue / sum.spend18m) * 100).toFixed(0)}% of their spend in the 18 months before their last campaign` : `${((sum.proposalValue / sum.baseline) * 100).toFixed(0)}% of their estimated potential`}
-        />
+        <Tile label={dormant ? 'Dormant customers' : 'New customers'} value={String(sum.customers)} />
+        <Tile label="Meetings held (YTD)" value={String(sum.meetings)} />
+        <Tile label="Proposals generated (YTD)" value={String(sum.proposals)} />
+        <Tile label="Proposal value (YTD)" value={fmtMoney(sum.proposalValue)} />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <Card title={`Meetings with ${dormant ? 'dormant' : 'new'} customers`} subtitle={`By month, for ${scope} pipeline`}>
+        <Card title={`Meetings with ${dormant ? 'dormant' : 'new'} customers`} subtitle="By month">
           <MonthlyChart data={monthly} dataKey="meetings" name="Meetings" />
         </Card>
-        <Card title={`Proposal value for ${dormant ? 'dormant' : 'new'} customers`} subtitle="Value of proposals generated, by month">
+        <Card title={`Proposal value for ${dormant ? 'dormant' : 'new'} customers`} subtitle="By month">
           <MonthlyChart data={monthly} dataKey="proposalValue" name="Proposal value" money />
         </Card>
       </div>
@@ -130,7 +128,7 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
 
       <Card
         title={dormant ? 'Dormant customers' : 'New customers'}
-        subtitle={dormant ? 'Sorted by spend in the 18 months before their last campaign' : 'Sorted by estimated potential'}
+        subtitle={dormant ? 'Sorted by spend, last 18 months' : 'Sorted by estimated potential'}
         action={<Seg options={STATUS_FILTERS} value={status} onChange={setStatus} />}
       >
         <div className="overflow-x-auto">
@@ -142,8 +140,8 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
                 <th className="py-2 px-4">{dormant ? 'Last campaign' : 'Added to pipeline'}</th>
                 {dormant ? (
                   <>
-                    <th className="py-2 px-4 text-right">Spend, 18 months<br />before last campaign</th>
-                    <th className="py-2 px-4 text-right">Spend, 6 months<br />before last campaign</th>
+                    <th className="py-2 px-4 text-right">Spend, last 18 months<br /><span className="font-medium text-slate-500">{DORMANT_RECENT_LABEL}</span></th>
+                    <th className="py-2 px-4 text-right">Spend, 6 months before that<br /><span className="font-medium text-slate-500">{DORMANT_PRIOR_LABEL}</span></th>
                   </>
                 ) : (
                   <th className="py-2 px-4 text-right">Estimated annual potential</th>
@@ -164,8 +162,8 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
                     <td className="py-2.5 px-4 text-slate-700">{c.ageMonths} {c.ageMonths === 1 ? 'month' : 'months'} ago</td>
                     {dormant ? (
                       <>
-                        <td className="py-2.5 px-4 text-right text-slate-700">{fmtMoney(c.spend18m)}</td>
-                        <td className="py-2.5 px-4 text-right text-slate-700">{fmtMoney(c.spend6m)}</td>
+                        <td className="py-2.5 px-4 text-right text-slate-700">{c.spend18m > 0 ? fmtMoney(c.spend18m) : '-'}</td>
+                        <td className="py-2.5 px-4 text-right text-slate-700">{c.spend6m > 0 ? fmtMoney(c.spend6m) : '-'}</td>
                       </>
                     ) : (
                       <td className="py-2.5 px-4 text-right text-slate-700">{fmtMoney(c.baseline)}</td>

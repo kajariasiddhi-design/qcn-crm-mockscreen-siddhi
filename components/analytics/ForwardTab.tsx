@@ -25,7 +25,7 @@ import {
 import { Card, Delta, Seg, SelectBox } from './ui';
 import PipelineView from './PipelineView';
 
-const PERIOD = `TV ad volume, ${ADEX_WINDOW_LABEL} against ${ADEX_WINDOW_LY_LABEL}`;
+const PERIOD = `${ADEX_WINDOW_LABEL} vs ${ADEX_WINDOW_LY_LABEL}`;
 
 // ---------------------------------------------------------------- small pieces
 // Last 12 months of TV ad volume as a small line
@@ -151,7 +151,7 @@ const PeakTable: React.FC<ColOpts & { clients: Client[]; whose: string; noun: st
   return (
     <Card
       title={`Seasonality: top ${PEAK_LIMIT} ${noun} peaking in ${FY_MONTHS[month]}`}
-      subtitle={`Of ${whose}, the ones whose own ad spend is busiest in this month (index ${PEAK_INDEX} or more; 100 is an average month). Opens on ${FY_MONTHS[UPCOMING_PEAK_MONTH]}, ${PEAK_LOOKAHEAD} months ahead, so there is time to pitch before the peak.`}
+      subtitle={`Seasonality index ${PEAK_INDEX}+ in this month (100 = average month)`}
       action={<SelectBox label="Month" value={MONTH_OPTIONS[month]} options={MONTH_OPTIONS} onChange={(v) => setMonth(MONTH_OPTIONS.indexOf(v))} />}
     >
       <div className="mb-3"><Pill tone={when.tone}>{when.text}</Pill></div>
@@ -201,7 +201,7 @@ const RisingPeakTable: React.FC<ColOpts & { rows: RisingIntoPeak[]; whose: strin
   return (
     <Card
       title={`AdEx × seasonality: ${noun} spending more, heading into their peak`}
-      subtitle={`Of ${whose}, the ones whose season peaks in the next ${PEAK_LOOKAHEAD} months (${next}) and whose TV spend is rising. Best pitches right now, sorted by spend growth.`}
+      subtitle={`Peaking in ${next}, with TV spend rising (${PERIOD})`}
     >
       <div className="overflow-x-auto -mx-2 px-2">
         <table className="w-full text-sm text-left whitespace-nowrap min-w-[880px]">
@@ -244,7 +244,7 @@ const RisingPeakTable: React.FC<ColOpts & { rows: RisingIntoPeak[]; whose: strin
 const IndustryTable: React.FC<{ rows: IndustryRow[]; isNew: boolean; whose: string; noun: string }> = ({ rows, isNew, whose, noun }) => (
   <Card
     title={`Industry view: AdEx and seasonality`}
-    subtitle={`${whose[0].toUpperCase()}${whose.slice(1)} by industry: how their TV spend is moving against the whole industry, and when the industry peaks. Industries peaking within ${PEAK_LOOKAHEAD} months are highlighted.`}
+    subtitle={`TV spend vs the whole industry (${PERIOD}). Highlighted: peaks within ${PEAK_LOOKAHEAD} months.`}
   >
     <div className="overflow-x-auto -mx-2 px-2">
       <table className="w-full text-sm text-left whitespace-nowrap min-w-[940px]">
@@ -293,9 +293,6 @@ const IndustryTable: React.FC<{ rows: IndustryRow[]; isNew: boolean; whose: stri
         </tbody>
       </table>
     </div>
-    <p className="text-xs text-slate-500 font-medium mt-3">
-      Changes compare {ADEX_WINDOW_LABEL} with {ADEX_WINDOW_LY_LABEL}. Whole industry is every advertiser in that AdEx category. Peak months use the industry's seasonality index ({PEAK_INDEX} or more).
-    </p>
   </Card>
 );
 
@@ -316,15 +313,15 @@ const ExistingClientsTab: React.FC<{ role: Role }> = ({ role }) => {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600 font-medium">Accounts that have run a campaign with Qube in the last 12 months ({clients.length}).</p>
+        <p className="text-sm text-slate-600 font-medium">{clients.length} accounts with a campaign in the last 12 months</p>
         {picker}
       </div>
 
       <div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 items-start">
-        <Card title={`AdEx: ${Whose} top 10 accounts spending more`} subtitle={`${PERIOD}. Good time to pitch a cinema add-on.`}>
+        <Card title={`AdEx: ${Whose} top 10 accounts spending more`} subtitle={PERIOD}>
           <SpendTable rows={spendingMore(clients)} up {...opts} />
         </Card>
-        <Card title={`AdEx: ${Whose} top 10 accounts spending less`} subtitle={`${PERIOD}. Check in before the budget moves elsewhere.`}>
+        <Card title={`AdEx: ${Whose} top 10 accounts spending less`} subtitle={PERIOD}>
           <SpendTable rows={spendingLess(clients)} up={false} {...opts} />
         </Card>
       </div>
@@ -357,13 +354,13 @@ const NewClientsTab: React.FC<{ role: Role }> = ({ role }) => {
         <div className="flex flex-wrap items-center gap-3">
           <Seg options={NEW_FILTERS} value={filter} onChange={setFilter} />
           <p className="text-sm text-slate-600 font-medium">
-            {dormantCount} dormant (no campaign in the last 12 months) and {nonQubeCount} non-Qube advertisers from AdEx.
+            {dormantCount} dormant · {nonQubeCount} non-Qube
           </p>
         </div>
         {picker}
       </div>
 
-      <Card title={`AdEx: top 10 ${noun} growing their TV spend`} subtitle={`${PERIOD}. ${filter === 'Non-Qube' ? 'New-business leads.' : filter === 'Dormant' ? 'Good time to win them back.' : 'Win-back and new-business leads.'}`}>
+      <Card title={`AdEx: top 10 ${noun} growing their TV spend`} subtitle={PERIOD}>
         <SpendTable rows={spendingMore(clients)} up {...opts} />
       </Card>
 

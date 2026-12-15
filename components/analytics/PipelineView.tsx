@@ -6,15 +6,15 @@ import {
   CURRENT_AM,
   CUSTOMER_KINDS,
   CustomerKind,
-  DORMANT_PRIOR_LABEL,
-  DORMANT_RECENT_LABEL,
   Role,
   fmtMoney,
+  hours,
   pipelineByAm,
   pipelineCustomers,
   pipelineMonthly,
   pipelineSummary,
 } from '../data/analytics';
+import { ADEX_PRIOR_LABEL, ADEX_RECENT_LABEL, adexVolumeWindows } from '../data/accountSignals';
 import { Card, Seg, SelectBox, Tile } from './ui';
 
 type StatusFilter = 'All' | 'Not contacted' | 'Met' | 'Proposal sent';
@@ -61,11 +61,12 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
     () =>
       pipelineCustomers(am, kind)
         .filter((c) => status === 'All' || statusOf(c.meetingsYtd, c.proposalsYtd) === status)
-        .sort((a, b) => (dormant ? b.spend18m - a.spend18m || b.spend6m - a.spend6m : b.baseline - a.baseline)),
+        // Dormant: TV ad volume from AdEx over the last 18 months and the 6 months before that
+        .map((c) => ({ ...c, adex: dormant ? adexVolumeWindows(c.name) : null }))
+        .sort((a, b) => (dormant ? (b.adex?.recent ?? 0) - (a.adex?.recent ?? 0) : b.baseline - a.baseline)),
     [am, kind, status, dormant],
   );
   const byAm = useMemo(() => pipelineByAm(kind), [kind]);
-  const scope = role === 'AM' ? 'your' : am === ALL_AMS ? "the region's" : `${am}'s`;
 
   return (
     <div className="space-y-5">
@@ -128,7 +129,7 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
 
       <Card
         title={dormant ? 'Dormant customers' : 'New customers'}
-        subtitle={dormant ? 'Sorted by spend, last 18 months' : 'Sorted by estimated potential'}
+        subtitle={dormant ? 'Sorted by TV ad volume (AdEx), last 18 months' : 'Sorted by estimated potential'}
         action={<Seg options={STATUS_FILTERS} value={status} onChange={setStatus} />}
       >
         <div className="overflow-x-auto">
@@ -140,8 +141,8 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
                 <th className="py-2 px-4">{dormant ? 'Last campaign' : 'Added to pipeline'}</th>
                 {dormant ? (
                   <>
-                    <th className="py-2 px-4 text-right">Spend, last 18 months<br /><span className="font-medium text-slate-500">{DORMANT_RECENT_LABEL}</span></th>
-                    <th className="py-2 px-4 text-right">Spend, 6 months before that<br /><span className="font-medium text-slate-500">{DORMANT_PRIOR_LABEL}</span></th>
+                    <th className="py-2 px-4 text-right">AdEx, last 18 months<br /><span className="font-medium text-slate-500">{ADEX_RECENT_LABEL}</span></th>
+                    <th className="py-2 px-4 text-right">AdEx, 6 months before that<br /><span className="font-medium text-slate-500">{ADEX_PRIOR_LABEL}</span></th>
                   </>
                 ) : (
                   <th className="py-2 px-4 text-right">Estimated annual potential</th>
@@ -162,8 +163,8 @@ const PipelineView: React.FC<{ role: Role }> = ({ role }) => {
                     <td className="py-2.5 px-4 text-slate-700">{c.ageMonths} {c.ageMonths === 1 ? 'month' : 'months'} ago</td>
                     {dormant ? (
                       <>
-                        <td className="py-2.5 px-4 text-right text-slate-700">{c.spend18m > 0 ? fmtMoney(c.spend18m) : '-'}</td>
-                        <td className="py-2.5 px-4 text-right text-slate-700">{c.spend6m > 0 ? fmtMoney(c.spend6m) : '-'}</td>
+                        <td className="py-2.5 px-4 text-right text-slate-700">{c.adex ? hours(c.adex.recent) : '-'}</td>
+                        <td className="py-2.5 px-4 text-right text-slate-700">{c.adex ? hours(c.adex.prior) : '-'}</td>
                       </>
                     ) : (
                       <td className="py-2.5 px-4 text-right text-slate-700">{fmtMoney(c.baseline)}</td>

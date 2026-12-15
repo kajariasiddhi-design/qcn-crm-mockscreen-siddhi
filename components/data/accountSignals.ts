@@ -187,6 +187,23 @@ export const activeClients = (am: string) => byAm(BOOK.filter((c) => c.type === 
 export const dormantClients = (am: string) => byAm([...BOOK.filter((c) => c.type === 'Dormant'), ...PIPELINE_DORMANT], am);
 export const newClients = (am: string) => [...dormantClients(am), ...NON_QUBE];
 
+// ---------------------------------------------------------------- AdEx volume over longer windows (Pipeline: dormant customers)
+// The last 18 months of AdEx data, and the 6 months before that, in hours of TV ad duration
+export const ADEX_RECENT_MONTHS = 18;
+export const ADEX_PRIOR_MONTHS = 6;
+export const ADEX_RECENT_LABEL = `${ADEX_MONTH_LABELS[N - ADEX_RECENT_MONTHS]} – ${ADEX_MONTH_LABELS[N - 1]}`;
+export const ADEX_PRIOR_LABEL = `${ADEX_MONTH_LABELS[N - ADEX_RECENT_MONTHS - ADEX_PRIOR_MONTHS]} – ${ADEX_MONTH_LABELS[N - ADEX_RECENT_MONTHS - 1]}`;
+
+export const adexVolumeWindows = (name: string): { recent: number; prior: number } | null => {
+  const c = [...BOOK, ...PIPELINE_DORMANT].find((x) => norm(x.name) === norm(name));
+  if (!c) return null;
+  const v = c.series.values;
+  return {
+    recent: sum(v.slice(N - ADEX_RECENT_MONTHS)),
+    prior: sum(v.slice(N - ADEX_RECENT_MONTHS - ADEX_PRIOR_MONTHS, N - ADEX_RECENT_MONTHS)),
+  };
+};
+
 // ---------------------------------------------------------------- AdEx rankings
 export const TOP_N = 10;
 export const spendingMore = (list: Client[], n = TOP_N) => list.filter((c) => c.change > 0).sort((a, b) => b.change - a.change).slice(0, n);

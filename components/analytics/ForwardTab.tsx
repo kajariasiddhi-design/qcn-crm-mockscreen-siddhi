@@ -6,7 +6,6 @@ import {
   Client,
   ClientType,
   IndustryRow,
-  PEAK_INDEX,
   PEAK_LIMIT,
   PEAK_LOOKAHEAD,
   RisingIntoPeak,
@@ -146,12 +145,12 @@ const PeakTable: React.FC<ColOpts & { clients: Client[]; whose: string; noun: st
   const [month, setMonth] = useState(UPCOMING_PEAK_MONTH);
   const rows = useMemo(() => peakingIn(clients, month), [clients, month]);
   const when = timing(month);
-  const cols = 7 + (opts.showType ? 1 : 0) + (opts.showAm ? 1 : 0);
+  const cols = 6 + (opts.showType ? 1 : 0) + (opts.showAm ? 1 : 0);
 
   return (
     <Card
       title={`Seasonality: top ${PEAK_LIMIT} ${noun} peaking in ${FY_MONTHS[month]}`}
-      subtitle={`Seasonality index ${PEAK_INDEX}+ in this month (100 = average month)`}
+      subtitle={`${noun[0].toUpperCase()}${noun.slice(1)} whose TV ad spend peaks in this month`}
       action={<SelectBox label="Month" value={MONTH_OPTIONS[month]} options={MONTH_OPTIONS} onChange={(v) => setMonth(MONTH_OPTIONS.indexOf(v))} />}
     >
       <div className="mb-3"><Pill tone={when.tone}>{when.text}</Pill></div>
@@ -160,7 +159,6 @@ const PeakTable: React.FC<ColOpts & { clients: Client[]; whose: string; noun: st
           <thead>
             <tr className="text-xs font-bold text-slate-600">
               <ClientHead {...opts} />
-              <th className="py-2 pr-3 w-44">Index in {FY_MONTHS[month]}</th>
               <th className="py-2 pr-3">Own peak months</th>
               <th className="py-2 pr-3 text-right">TV ad volume last {FY_MONTHS[month]}</th>
               <th className="py-2 text-right">TV spend trend</th>
@@ -168,17 +166,10 @@ const PeakTable: React.FC<ColOpts & { clients: Client[]; whose: string; noun: st
           </thead>
           <tbody>
             {rows.map((c, i) => {
-              const v = c.season[month];
               const last = lastVolumeIn(c, month);
               return (
                 <tr key={c.type + c.name} className="border-t border-slate-100">
                   <ClientCells c={c} i={i} {...opts} />
-                  <td className="py-2.5 pr-3">
-                    <div className="flex items-center gap-2">
-                      <div className="h-2 flex-1 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-blue-600 rounded-full" style={{ width: `${Math.min(100, (v / 160) * 100)}%` }} /></div>
-                      <span className="w-9 text-right font-bold text-slate-900">{v}</span>
-                    </div>
-                  </td>
                   <td className="py-2.5 pr-3 text-slate-700">{clientPeakMonths(c).join(', ')}</td>
                   <td className="py-2.5 pr-3 text-right font-bold text-slate-900" title={last.label}>{hours(last.hours)}</td>
                   <td className="py-2.5 text-right"><Delta v={c.change} digits={0} /></td>
@@ -196,7 +187,7 @@ const PeakTable: React.FC<ColOpts & { clients: Client[]; whose: string; noun: st
 
 // ---------------------------------------------------------------- 3. AdEx x seasonality
 const RisingPeakTable: React.FC<ColOpts & { rows: RisingIntoPeak[]; whose: string; noun: string }> = ({ rows, whose, noun, ...opts }) => {
-  const cols = 8 + (opts.showType ? 1 : 0) + (opts.showAm ? 1 : 0);
+  const cols = 7 + (opts.showType ? 1 : 0) + (opts.showAm ? 1 : 0);
   const next = Array.from({ length: PEAK_LOOKAHEAD }, (_, k) => FY_MONTHS[(CURRENT_MONTH_IDX + k + 1) % 12]).join(' or ');
   return (
     <Card
@@ -209,7 +200,6 @@ const RisingPeakTable: React.FC<ColOpts & { rows: RisingIntoPeak[]; whose: strin
             <tr className="text-xs font-bold text-slate-600">
               <ClientHead {...opts} />
               <th className="py-2 pr-3">Peaks in</th>
-              <th className="py-2 pr-3 text-right">Peak index</th>
               <th className="py-2 pr-3 text-right">TV ad volume</th>
               <th className="py-2 pr-3 text-right">TV spend change</th>
               <th className="py-2 text-right">Last 12 months</th>
@@ -226,7 +216,6 @@ const RisingPeakTable: React.FC<ColOpts & { rows: RisingIntoPeak[]; whose: strin
                     {(r.month + 11) % 12 === CURRENT_MONTH_IDX ? 'pitch now' : `pitch by ${FY_MONTHS[(r.month + 11) % 12]}`}
                   </span>
                 </td>
-                <td className="py-2.5 pr-3 text-right font-bold text-slate-900">{r.index}</td>
                 <td className="py-2.5 pr-3 text-right"><Volume cur={r.client.cur} ly={r.client.ly} /></td>
                 <td className="py-2.5 pr-3 text-right"><Delta v={r.client.change} digits={0} /></td>
                 <td className="py-2.5 text-right"><Sparkline series={r.client.series} up /></td>

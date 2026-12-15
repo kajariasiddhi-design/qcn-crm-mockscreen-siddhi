@@ -25,7 +25,7 @@ const AccountSignalLabels: React.FC<{ name: string; size?: 'sm' | 'md' }> = ({ n
       )}
       {peak && (
         <span
-          title={`Seasonality: in the top 5 whose ad spend peaks in ${peak.month}, ${PEAK_LOOKAHEAD} months from now (index ${peak.index}; 100 is an average month). Time to pitch.`}
+          title={`Seasonality: in the top 5 whose ad spend peaks in ${peak.month}, ${PEAK_LOOKAHEAD} months from now. Time to pitch.`}
           className={`inline-flex items-center rounded font-bold border whitespace-nowrap bg-violet-50 text-violet-700 border-violet-100 ${base}`}
         >
           <CalendarClock size={icon} />

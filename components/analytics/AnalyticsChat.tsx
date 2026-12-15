@@ -32,8 +32,8 @@ const seasonAnswer = (): Answer => {
   const up = enteringPeak(2);
   return {
     text: up.length ? 'These categories move into their peak ad-spend season in the next two months:' : 'No category starts its peak season in the next two months.',
-    bullets: up.map((u) => `${u.category}: peak from ${u.month} (index ${u.index})`),
-    source: 'Seasonality index by category',
+    bullets: up.map((u) => `${u.category}: peak from ${u.month}`),
+    source: 'Seasonality by category',
   };
 };
 
